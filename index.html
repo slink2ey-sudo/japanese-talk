@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 일본어 회화</title>
+<meta name="claude:search" content="초급을 벗어난 학습자를 위한 일본어 실생활 회화 연습 웹앱. 하루 5문장을 익히고, 어순 배열·빈칸 채우기·상황 매칭 문제를 드래그앤드롭으로 풀며 즉시 피드백을 받고, 문장을 듣고 말로 따라 하며 발음 일치도를 확인한다. 붉은 주홍색 띠와 흰 바탕의 일본풍 학습 카드 앱.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#15110f);--card:light-dark(#fff,#211b18);--ink:light-dark(#1f1a17,#f3ece7);--mute:light-dark(#6d635d,#b3a8a1);--line:light-dark(#e9dfd9,#3a302b);--red:#d7402b;--redk:light-dark(#b8321f,#ff7a63);--pink:light-dark(#f8dde2,#4a2a31);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e3f5ea,#183427);--no:light-dark(#b3261e,#ff8a80);--nobg:light-dark(#fde8e6,#3d1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
+h1 small{display:block;font-size:15px;font-weight:500;opacity:.9;margin-top:8px;line-height:1.4}
+.stat{text-align:right;font-size:14px;line-height:1.35}
+.stat b{display:block;font-size:30px}
+.days{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;scrollbar-width:none}
+.days button{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;font-size:14px;text-align:left;line-height:1.25}
+.days button span{display:block;font-size:12px;opacity:.85}
+.days button[aria-current=true]{background:var(--bg);color:var(--ink)}
+.days button.today::after{content:"오늘";margin-left:6px;font-size:11px;background:#fff;color:var(--red);border-radius:6px;padding:1px 5px;vertical-align:1px}
+.days button[aria-current=true].today::after{background:var(--red);color:#fff}
+.days button.done span::after{content:" ✓"}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>오늘의 일본어 회화<small>하루 5문장 · 익히고, 문제로 굳히고, 입으로 따라 하기</small></h1>
+   <div class="stat"><b id="streak">0</b>개 문장 익힘 / 40</div>
+  </div>
+  <nav class="days" id="days" aria-label="학습일 선택"></nav>
+ </div>
+</header>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 6px}
+.steps button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:56px;text-align:left;line-height:1.3}
+.steps button b{display:block;font-size:16px}
+.steps button span{font-size:13px;color:var(--mute)}
+.steps button[aria-selected=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.theme{margin:14px 0 2px;font-size:15px;color:var(--mute)}
+.theme b{color:var(--ink);font-size:20px;margin-right:6px}
+</style>
+<main class="wrap">
+ <p class="theme" id="theme"></p>
+ <div class="steps" role="tablist">
+  <button role="tab" id="t-learn" aria-selected="true"><b>1. 익히기</b><span>뜻·상황·듣기</span></button>
+  <button role="tab" id="t-quiz" aria-selected="false"><b>2. 연습문제</b><span>드래그앤드롭</span></button>
+  <button role="tab" id="t-speak" aria-selected="false"><b>3. 따라 말하기</b><span>듣고 말하기</span></button>
+ </div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.num{display:inline-block;background:var(--pink);color:var(--redk);font-weight:700;font-size:13px;border-radius:8px;padding:2px 8px;margin-right:6px}
+.sit{font-size:14px;color:var(--mute)}
+.say{font-size:clamp(22px,4vw,28px);line-height:1.35;margin:10px 0 2px;font-weight:500}
+.kana{font-size:15px;color:var(--mute)}
+.ko{font-size:18px;font-weight:500;margin:8px 0}
+.tip{font-size:15px;background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0 0;border-left:4px solid var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.on{border-color:var(--red);color:var(--redk)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.got{margin-left:auto;font-size:14px;display:flex;gap:6px;align-items:center;min-height:44px}
+.got input{width:20px;height:20px;accent-color:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+</style>
+ <section id="p-learn" role="tabpanel"></section>
+
+<style>
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.qh h2{margin:0;font-size:20px}
+.score{font-size:14px;color:var(--mute)}
+.zone{min-height:58px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;transition:background .15s,border-color .15s}
+.zone.hover{border-color:var(--red);background:var(--pink)}
+.zone.bank{border-style:solid;background:var(--bg)}
+.zone:empty::before{content:attr(data-ph);color:var(--mute);font-size:14px;padding:0 6px}
+.chip{touch-action:none;user-select:none;-webkit-user-select:none;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:19px;display:inline-flex;align-items:center;box-shadow:0 2px 0 var(--line);cursor:grab}
+.chip.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.chip.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.chip.lift{opacity:.3}
+.chip.good{border-color:var(--ok);background:var(--okbg)}
+.chip.bad{border-color:var(--no);background:var(--nobg)}
+.sent{font-size:21px;line-height:2.2;margin-top:10px}
+.slot{display:inline-flex;vertical-align:middle;min-width:90px;min-height:48px;border:2px dashed var(--line);border-radius:12px;padding:2px;margin:0 4px;align-items:center;justify-content:center}
+.slot.hover{border-color:var(--red);background:var(--pink)}
+.fb{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:15px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}
+.fb.no{display:block;background:var(--nobg);color:var(--no)}
+.fb b{display:block;font-size:16px}
+.fb .jp{color:var(--ink)}
+.match{display:grid;gap:10px;margin-top:12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.mrow .k{font-size:15px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.mrow .zone{margin:0;min-height:52px}
+.mrow .chip{font-size:16px}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.sum{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sum b{font-size:40px;color:var(--redk);line-height:1}
+</style>
+ <section id="p-quiz" role="tabpanel" hidden></section>
+
+<style>
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+.heard{margin-top:10px;font-size:17px;min-height:26px}
+.diff span.m{color:var(--ok)}.diff span.x{color:var(--no);text-decoration:underline wavy}
+.res{font-size:15px;margin-top:6px;font-weight:500}
+.mic.rec{background:var(--no);border-color:var(--no);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.self{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+.speed{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+</style>
+ <section id="p-speak" role="tabpanel" hidden></section>
+ <style>
+.set{margin-top:28px}.set h2{margin:0 0 4px;font-size:20px}
+.set label{display:block;font-size:14px;color:var(--mute);margin-top:12px}
+.set input{width:100%;font:16px/1.4 inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.set input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+</style>
+ <section class="card set" id="sheetSet">
+  <h2>구글 시트로 기록 모으기</h2>
+  <p class="note" id="qst" style="margin:0"></p>
+  <label for="sheetIn">Apps Script 웹 앱 주소 (https://script.google.com/macros/s/…/exec)</label>
+  <input id="sheetIn" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="nameIn">이름 또는 기기 (시트의 '이름' 칸에 기록돼요, 비워도 돼요)</label>
+  <input id="nameIn" autocomplete="off" placeholder="예: 무나-노트북">
+  <div class="row"><button class="btn main" id="sheetSave">저장하고 연결</button><button class="btn" id="sheetTest">시험 기록 보내기</button></div>
+ </section>
+ <p class="note" style="margin:24px 0 40px">진행 상황은 이 브라우저에만 저장됩니다. 음성 인식은 Chrome·Edge 브라우저에서 가장 잘 동작하며(처음 한 번 마이크 허용 필요), 안 될 때는 스스로 평가 버튼으로 진행할 수 있어요.</p>
+</main>
+
+<script>
+{
+const THEMES=[["식당·카페","주문하고 계산하기"],["쇼핑","묻고, 입어 보고, 계산하기"],["길·교통","길 묻고 전철 타기"],["스몰토크","대화를 이어 가는 말"],["부탁·거절·사과","관계를 지키는 말"],["숙소·약국·문제 상황","도움 요청하기"],["감정·리액션","맞장구와 느낌 표현"],["약속·직장","시간 잡고 연락하기"]];
+// [일본어, 읽기, 뜻, 상황, 팁, 토큰(|), 빈칸 토큰 번호, 오답1, 오답2]
+const D=[
+["すみません、注文してもいいですか。","すみません、ちゅうもんしてもいいですか。","저기요, 주문해도 될까요?","점원을 불러 주문을 시작할 때","~てもいいですか는 '~해도 될까요?'라는 허락 표현. 손을 살짝 들며 すみません으로 시작하면 자연스러워요.","すみません、|注文して|も|いいですか。",2,"は","を"],
+["おすすめは何ですか。","おすすめはなんですか。","추천 메뉴는 뭐예요?","메뉴를 고르기 어려울 때","おすすめ는 '추천'. 何ですか 대신 どれですか(어느 거예요?)라고 물어도 좋아요.","おすすめ|は|何|ですか。",1,"を","に"],
+["同じものをお願いします。","おなじものをおねがいします。","같은 걸로 주세요.","일행과 같은 메뉴를 시킬 때","お願いします는 주문의 만능 표현. 'A를 하나 주세요'는 Aをひとつお願いします.","同じ|もの|を|お願いします。",2,"に","と"],
+["お会計は別々でお願いします。","おかいけいはべつべつでおねがいします。","계산은 따로따로 해 주세요.","더치페이할 때","別々にお願いします도 같은 뜻. 한꺼번에는 一緒(いっしょ)でお願いします.","お会計|は|別々|で|お願いします。",3,"を","が"],
+["持ち帰りにできますか。","もちかえりにできますか。","포장 되나요?","가게에서 포장을 원할 때","패스트푸드점은 テイクアウト도 써요. 가게에서 먼저 店内(てんない)でお召し上がりですか?(드시고 가세요?)라고 묻기도 해요.","持ち帰り|に|できますか。",1,"を","で"],
+["ほかの色はありますか。","ほかのいろはありますか。","다른 색은 있나요?","옷·물건의 다른 색을 찾을 때","ほかの~는 '다른 ~'. ほかのサイズ(다른 사이즈)로 바꿔 쓸 수 있어요.","ほかの|色|は|ありますか。",2,"を","に"],
+["試着してみてもいいですか。","しちゃくしてみてもいいですか。","입어 봐도 될까요?","옷 가게에서 입어 보고 싶을 때","~てみる는 '~해 보다'. 試着室(しちゃくしつ)는 탈의실.","試着して|みて|も|いいですか。",1,"あって","くれて"],
+["もう少し安いのはありませんか。","もうすこしやすいのはありませんか。","좀 더 싼 건 없나요?","가격대를 낮추고 싶을 때","형용사+の는 '~한 것'. 大きいの(큰 것), 軽いの(가벼운 것)처럼 써요. ありませんか는 ありますか보다 부드러운 질문.","もう少し|安い|の|は|ありませんか。",2,"な","を"],
+["カードで払えますか。","カードではらえますか。","카드로 계산할 수 있나요?","결제 수단을 물을 때","수단은 で. 払える는 払う(지불하다)의 가능형. 교통카드는 交通系(こうつうけい)IC로 불러요.","カード|で|払えますか。",1,"を","に"],
+["袋は大丈夫です。","ふくろはだいじょうぶです。","봉투는 괜찮아요(필요 없어요).","계산대에서 봉투가 필요하냐고 물을 때","大丈夫です는 정중하게 사양하는 말로 많이 써요. 필요하면 袋をお願いします.","袋|は|大丈夫です。",2,"いいですか","ほしいです"],
+["駅までどうやって行けばいいですか。","えきまでどうやっていけばいいですか。","역까지 어떻게 가면 돼요?","길을 물을 때","~ばいいですか는 '~하면 될까요?'라는 조언 요청. 어떤 장소에도 바꿔 쓸 수 있어요.","駅|まで|どうやって|行けば|いいですか。",3,"行って","行く"],
+["ここから歩いて何分ぐらいかかりますか。","ここからあるいてなんぷんぐらいかかりますか。","여기서 걸어서 몇 분쯤 걸려요?","거리를 가늠할 때","歩いて(걸어서), 電車で(전철로). ぐらい는 '~쯤'.","ここから|歩いて|何分|ぐらい|かかりますか。",3,"だけ","まで"],
+["この電車は新宿に止まりますか。","このでんしゃはしんじゅくにとまりますか。","이 전철은 신주쿠에 서나요?","급행·쾌속을 탈 때 확인","급행은 정차역이 달라서 꼭 쓰는 질문. 도착점은 に로 표시해요.","この電車|は|新宿|に|止まりますか。",3,"を","が"],
+["乗り換えはどこですか。","のりかえはどこですか。","갈아타는 곳은 어디예요?","환승할 때","乗り換える는 '갈아타다'. ○○線(せん)への乗り換え(○○선 환승)처럼 노선명을 붙여요.","乗り換え|は|どこですか。",1,"を","に"],
+["すみません、道に迷ってしまいました。","すみません、みちにまよってしまいました。","죄송한데, 길을 잃어버렸어요.","길을 잃고 도움을 청할 때","~てしまう는 '~해 버리다'(아쉬움). 회화에서는 迷っちゃいました로 줄여 말하기도 해요.","すみません、|道|に|迷って|しまいました。",4,"いました","おきました"],
+["最近、どうしてますか。","さいきん、どうしてますか。","요즘 어떻게 지내요?","오랜만에 만난 사람에게","원래 どうしていますか. 회화에서는 い가 빠져요. 대답은 相変わらずです(여전해요), 바빠요면 バタバタしてます.","最近、|どう|してますか。",1,"どこ","なぜ"],
+["週末は何をする予定ですか。","しゅうまつはなにをするよていですか。","주말엔 뭐 할 예정이에요?","대화를 이어 갈 때","予定(예정)은 정해진 일, つもり는 마음먹은 일. 대답은 特に予定はないです(특별한 계획은 없어요).","週末|は|何|を|する|予定ですか。",3,"が","に"],
+["それはよかったですね。","それはよかったですね。","그거 잘됐네요.","좋은 소식을 들었을 때","ね는 공감을 나타내요. 짧게 よかったですね만 써도 충분해요.","それは|よかった|ですね。",1,"よい","よくて"],
+["実は、ちょっと相談があるんですが。","じつは、ちょっとそうだんがあるんですが。","실은 좀 상의할 게 있는데요.","조심스럽게 이야기를 꺼낼 때","~んですが로 끝내면 말을 흐리며 상대의 반응을 기다리는 부드러운 말투가 돼요.","実は、|ちょっと|相談|が|ある|んですが。",5,"ですから","でしたが"],
+["なるほど、そういうことだったんですね。","なるほど、そういうことだったんですね。","아하, 그런 거였군요.","설명을 듣고 이해했을 때","なるほど만 계속 쓰면 윗사람에게 가볍게 들릴 수 있어요. そうなんですね와 섞어 쓰세요.","なるほど、|そういう|こと|だったんですね。",1,"そうな","そんなに"],
+["ちょっと手伝ってもらえませんか。","ちょっとてつだってもらえませんか。","좀 도와주실 수 있을까요?","정중하게 부탁할 때","~てもらえませんか는 ~てくれますか보다 공손해요. 더 정중하게는 ~ていただけませんか.","ちょっと|手伝って|もらえませんか。",2,"あげませんか","やりませんか"],
+["すみません、今日はちょっと…。","すみません、きょうはちょっと…。","죄송해요, 오늘은 좀….","초대나 부탁을 부드럽게 거절할 때","일본어는 끝까지 말하지 않는 거절이 자연스러워요. ちょっと…만으로 '어렵다'는 뜻이 전해져요.","すみません、|今日|は|ちょっと…。",3,"すごく…","もっと…"],
+["また今度誘ってください。","またこんどさそってください。","다음에 또 불러 주세요.","거절한 뒤 관계를 지킬 때","거절 직후에 붙이면 '싫어서가 아니라'는 뜻이 돼요. 今度는 '다음번'.","また|今度|誘って|ください。",2,"誘い","誘う"],
+["お待たせしてすみません。","おまたせしてすみません。","기다리게 해서 죄송해요.","약속에 늦었을 때","가볍게는 お待たせしました. 점원이 음식을 가져올 때도 같은 말을 써요.","お待たせ|して|すみません。",1,"されて","させて"],
+["気にしないでください。","きにしないでください。","신경 쓰지 마세요.","상대가 사과할 때","친한 사이면 気にしないで만. 大丈夫ですよ와 함께 쓰면 더 부드러워요.","気に|しないで|ください。",1,"しなくて","しない"],
+["チェックインは何時からですか。","チェックインはなんじからですか。","체크인은 몇 시부터예요?","숙소에서 시간을 확인할 때","체크아웃은 何時までですか(몇 시까지예요?). から와 まで를 짝으로 기억하세요.","チェックイン|は|何時|から|ですか。",3,"を","へ"],
+["荷物を預かってもらえますか。","にもつをあずかってもらえますか。","짐을 맡아 주실 수 있나요?","체크인 전후에 짐을 맡길 때","預ける(맡기다)는 내가, 預かる(맡아 두다)는 상대가 하는 동작. 상대에게 부탁하니 預かって가 맞아요.","荷物|を|預かって|もらえますか。",2,"預けて","預かり"],
+["部屋のエアコンがつかないんですが。","へやのエアコンがつかないんですが。","방 에어컨이 안 켜지는데요.","객실 문제를 알릴 때","つく(켜지다)는 저절로, つける(켜다)는 내가 하는 동작. 문제 상황은 ~んですが로 부드럽게 꺼내요.","部屋の|エアコン|が|つかない|んですが。",3,"つけない","きえない"],
+["頭が痛くて、薬がほしいんですが。","あたまがいたくて、くすりがほしいんですが。","머리가 아파서 약이 필요한데요.","약국에서 증상을 말할 때","~くて는 이유를 이어 줘요. お腹(なか)が痛くて(배가 아파서)처럼 바꿔 쓸 수 있어요.","頭|が|痛くて、|薬|が|ほしいんですが。",2,"痛かったら、","痛くない、"],
+["もう一度ゆっくり言ってもらえますか。","もういちどゆっくりいってもらえますか。","한 번 더 천천히 말해 주실 수 있나요?","잘 못 알아들었을 때","회화가 약할 때 가장 든든한 문장. 書いてもらえますか(써 주실 수 있나요?)도 함께 기억하세요.","もう一度|ゆっくり|言って|もらえますか。",1,"ゆっくりな","ゆっくりで"],
+["えっ、本当ですか。","えっ、ほんとうですか。","네? 정말요?","놀라운 이야기를 들었을 때","친한 사이면 ほんと? 말끝을 올려 읽어요.","えっ、|本当|ですか。",1,"本物","本日"],
+["それは大変でしたね。","それはたいへんでしたね。","그거 힘드셨겠네요.","상대의 고생담에 공감할 때","大変은 '힘들다, 큰일'. 과거형 でしたね로 지난 일에 공감해요.","それは|大変|でしたね。",2,"ですよ","でしょう"],
+["楽しみにしています。","たのしみにしています。","기대하고 있을게요.","약속이나 일정을 앞두고","~を楽しみにしています로 무엇을 기대하는지 붙일 수 있어요. 친구에게는 楽しみ!","楽しみ|に|して|います。",1,"を","が"],
+["思ったより簡単でした。","おもったよりかんたんでした。","생각보다 쉬웠어요.","예상과 결과를 비교할 때","思ったより+형용사. 思ったより高かった(생각보다 비쌌다)처럼 써요.","思った|より|簡単|でした。",1,"ほど","から"],
+["どちらでもいいですよ。","どちらでもいいですよ。","어느 쪽이든 괜찮아요.","선택을 상대에게 맡길 때","でもいい는 '~라도 좋다'. 너무 자주 쓰면 무관심하게 들릴 수 있으니 どちらかというとA(굳이 고르자면 A)도 함께 익히세요.","どちら|でも|いいですよ。",1,"にも","とも"],
+["何時ごろが都合がいいですか。","なんじごろがつごうがいいですか。","몇 시쯤이 편하세요?","약속 시간을 정할 때","都合がいい는 '사정이 좋다 = 편하다'. 날짜는 何日(なんにち)が~.","何時ごろ|が|都合|が|いいですか。",2,"具合","場合"],
+["少し遅れそうです。","すこしおくれそうです。","조금 늦을 것 같아요.","지각을 미리 알릴 때","동사 ます형 어간+そうです는 '~할 것 같다'. 몇 분인지 붙이면 더 좋아요: 10分ほど遅れそうです.","少し|遅れ|そうです。",2,"ようです","らしいです"],
+["明日でも大丈夫ですか。","あしたでもだいじょうぶですか。","내일이라도 괜찮을까요?","일정을 미룰 수 있는지 물을 때","でも는 '~라도'. 상대에게 대안을 조심스럽게 제안하는 느낌이에요.","明日|でも|大丈夫ですか。",1,"しか","だけ"],
+["確認してから連絡します。","かくにんしてかられんらくします。","확인하고 나서 연락할게요.","바로 답하기 어려울 때","~てから는 '~하고 나서'. 즉답을 피하는 자연스러운 표현이에요.","確認して|から|連絡します。",1,"まで","ので"],
+["お疲れさまでした。","おつかれさまでした。","수고하셨습니다.","일을 마치고 헤어질 때","일하는 중이거나 인사 대신이면 お疲れさまです. 윗사람에게 ご苦労さま는 피하세요.","お疲れ|さま|でした。",2,"でしょう","ください"]
+].map(a=>({jp:a[0],kana:a[1],ko:a[2],sit:a[3],tip:a[4],tok:a[5].split("|"),bi:a[6],dis:[a[7],a[8]]}));
+const N=THEMES.length,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// 저장
+// 구글 시트 웹 앱 주소: 배포 후 여기에 넣으면 모든 기기에서 자동 연결 (비워 두면 앱 아래 설정 칸에 붙여 넣기)
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwyjqYyHWqyizFLPNVBCnoUPX4kW7SMqreVHYaMSMFk-yvlYRBzbx53i3sYQFcPvxdL/exec";
+let S={start:null,got:{},quiz:{},speak:{},done:{},sheet:"",name:"",queue:[]};
+try{const r=JSON.parse(localStorage.getItem("jpk_v1"));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem("jpk_v1",JSON.stringify(S))}catch(e){}};
+const today=new Date();today.setHours(0,0,0,0);
+if(!S.start){S.start=today.getTime();save()}
+const todayIdx=((Math.round((today-S.start)/864e5))%N+N)%N;
+let day=todayIdx,tab="learn";
+const items=()=>D.slice(day*5,day*5+5);
+
+// 구글 시트로 기록 보내기 (실패하면 쌓아 두었다가 다음에 다시 보냄)
+const sheetUrl=()=>SHEET_URL||S.sheet;
+function logEv(o){
+ S.queue.push(Object.assign({ts:Date.now(),name:S.name||"",day:"Day "+(day+1)},o));
+ if(S.queue.length>500)S.queue=S.queue.slice(-500);
+ save();flush();
+}
+let sending=false;
+async function flush(){
+ const url=sheetUrl();if(!url||sending||!S.queue.length){showQ();return}
+ sending=true;const batch=S.queue.slice(0,100);
+ try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rows:batch})});
+  S.queue=S.queue.slice(batch.length);save()}catch(e){}
+ sending=false;showQ();
+ if(S.queue.length&&navigator.onLine!==false)setTimeout(flush,3000);
+}
+addEventListener("online",flush);
+function showQ(){const q=$("qst");if(!q)return;const url=sheetUrl();
+ q.textContent=!url?"아직 연결되지 않았어요. 기록은 이 기기에 쌓아 두었다가 연결되면 보내요.":S.queue.length?`보낼 기록 ${S.queue.length}건 대기 중`:"연결됨 · 기록이 시트로 바로 전송돼요"}
+
+// 듣기: Claude 음성(tts) 우선, 없으면 브라우저 음성
+let TTS=null,rate=1;
+window.claude?.use?.("tts").then(t=>{TTS=t}).catch(()=>{});
+function jaVoice(){const v=window.speechSynthesis?.getVoices()||[];return v.find(x=>/ja[-_]JP/i.test(x.lang))||v.find(x=>/^ja/i.test(x.lang))}
+async function speak(text,r=rate){
+ if(TTS){try{await TTS.speak(text,{language:"ja",rate:Math.max(.7,r)});return}catch(e){if(e?.code==="busy")return}}
+ const ss=window.speechSynthesis;if(!ss)return;
+ ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";const v=jaVoice();if(v)u.voice=v;u.rate=r*.95;ss.speak(u);
+}
+window.speechSynthesis?.getVoices();
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+
+// 상단
+function renderDays(){
+ $("days").innerHTML=THEMES.map((t,i)=>{const done=!!S.done[i];return`<button data-d="${i}" aria-current="${i===day}" class="${i===todayIdx?"today":""} ${done?"done":""}">Day ${i+1}<span>${esc(t[0])}</span></button>`}).join("");
+ $("streak").textContent=Object.values(S.got).filter(Boolean).length;
+ $("theme").innerHTML=`<b>Day ${day+1} · ${esc(THEMES[day][0])}</b>${esc(THEMES[day][1])}`;
+}
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;day=+b.dataset.d;renderAll();window.scrollTo({top:0,behavior:"smooth"})});
+for(const k of["learn","quiz","speak"])$("t-"+k).addEventListener("click",()=>{tab=k;show()});
+function show(){for(const k of["learn","quiz","speak"]){$("t-"+k).setAttribute("aria-selected",k===tab);$("p-"+k).hidden=k!==tab}}
+
+// 1. 익히기
+function renderLearn(){
+ $("p-learn").innerHTML=items().map((d,i)=>{const id=day*5+i;return`<article class="card">
+  <div class="sit"><span class="num">${i+1}</span>${esc(d.sit)}</div>
+  <p class="say jp">${esc(d.jp)}</p><div class="kana jp">${esc(d.kana)}</div>
+  <p class="ko">${esc(d.ko)}</p><p class="tip">${esc(d.tip)}</p>
+  <div class="row"><button class="btn main" data-say="${id}">${IC.play}듣기</button><button class="btn" data-slow="${id}">${IC.slow}천천히</button>
+  <label class="got"><input type="checkbox" data-got="${id}" ${S.got[id]?"checked":""}>외웠어요</label></div></article>`}).join("")+
+ `<div class="row" style="justify-content:flex-end"><button class="btn main" id="goQuiz">연습문제 풀기 →</button></div>`;
+ $("goQuiz").onclick=()=>{tab="quiz";show();window.scrollTo({top:0,behavior:"smooth"})};
+}
+document.addEventListener("click",e=>{
+ const s=e.target.closest("[data-say]");if(s)speak(D[s.dataset.say].jp,rate);
+ const w=e.target.closest("[data-slow]");if(w)speak(D[w.dataset.slow].jp,.7);
+});
+document.addEventListener("change",e=>{const g=e.target.closest("[data-got]");if(g){const id=+g.dataset.got;S.got[id]=g.checked;save();renderDays();logEv({act:"외웠어요",res:g.checked?"체크":"해제",sent:D[id].jp})}});
+
+// 드래그앤드롭 (마우스·터치 공용, 탭으로도 이동)
+let drag=null,selected=null;
+function chip(text,attrs=""){return`<span class="chip jp" tabindex="0" ${attrs}>${esc(text)}</span>`}
+document.addEventListener("pointerdown",e=>{
+ const c=e.target.closest(".chip");if(!c||c.closest(".locked"))return;
+ drag={c,x:e.clientX,y:e.clientY,moved:false,ghost:null};c.setPointerCapture?.(e.pointerId);
+});
+document.addEventListener("pointermove",e=>{
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;const r=drag.c.getBoundingClientRect();const g=drag.c.cloneNode(true);g.classList.add("ghost");g.style.left=r.left+"px";g.style.top=r.top+"px";g.style.width=r.width+"px";document.body.appendChild(g);drag.ghost=g;drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;drag.c.classList.add("lift")}
+ if(drag.moved){e.preventDefault();drag.ghost.style.left=e.clientX-drag.ox+"px";drag.ghost.style.top=e.clientY-drag.oy+"px";
+  document.querySelectorAll(".hover").forEach(z=>z.classList.remove("hover"));const z=zoneAt(e.clientX,e.clientY);if(z)z.classList.add("hover")}
+},{passive:false});
+document.addEventListener("pointerup",e=>{
+ if(!drag)return;const d=drag;drag=null;document.querySelectorAll(".hover").forEach(z=>z.classList.remove("hover"));
+ if(d.moved){d.ghost.remove();d.c.classList.remove("lift");const z=zoneAt(e.clientX,e.clientY);if(z)place(d.c,z,e.clientX)}
+ else tap(d.c);
+});
+document.addEventListener("pointercancel",()=>{if(drag){drag.ghost?.remove();drag.c.classList.remove("lift");drag=null}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("chip")){e.preventDefault();tap(e.target)}});
+function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?.closest("[data-drop]")}
+function place(c,z,x){
+ const q=c.closest("[data-q]");if(!q||z.closest("[data-q]")!==q)return;
+ clearMarks(q);
+ if(z.dataset.drop==="one"&&z.firstElementChild&&z.firstElementChild!==c){const home=q.querySelector('[data-drop="bank"]');home.appendChild(z.firstElementChild)}
+ if(z.dataset.drop==="line"&&x!=null){const after=[...z.children].find(k=>k!==c&&x<k.getBoundingClientRect().left+k.offsetWidth/2);z.insertBefore(c,after||null)}else z.appendChild(c);
+}
+function tap(c){
+ const q=c.closest("[data-q]");if(!q)return;const kind=q.dataset.kind,inBank=!!c.closest('[data-drop="bank"]');
+ if(kind==="order"){place(c,q.querySelector(inBank?'[data-drop="line"]':'[data-drop="bank"]'))}
+ else if(kind==="fill"){place(c,q.querySelector(inBank?'[data-drop="one"]':'[data-drop="bank"]'))}
+ else if(kind==="match"){
+  if(!inBank){place(c,q.querySelector('[data-drop="bank"]'));return}
+  if(selected===c){c.classList.remove("sel");selected=null;return}
+  selected?.classList.remove("sel");selected=c;c.classList.add("sel");
+ }
+}
+document.addEventListener("click",e=>{
+ const z=e.target.closest('[data-drop="one"]');
+ if(z&&selected&&!e.target.closest(".chip")&&z.closest("[data-q]")===selected.closest("[data-q]")){place(selected,z);selected.classList.remove("sel");selected=null}
+});
+function clearMarks(q){q.querySelectorAll(".good,.bad").forEach(x=>x.classList.remove("good","bad"));const f=q.querySelector(".fb");if(f){f.className="fb";f.innerHTML=""}}
+
+// 2. 연습문제
+let results={};
+function renderQuiz(){
+ results={};const its=items();
+ const order=its.map((d,i)=>`<div class="card" data-q="o${i}" data-kind="order">
+  <div class="sit"><span class="num">어순 ${i+1}</span>뜻에 맞게 조각을 순서대로 놓으세요</div>
+  <p class="ko">${esc(d.ko)}</p>
+  <div class="zone" data-drop="line" data-ph="여기로 끌어다 놓기 (조각을 눌러도 이동해요)"></div>
+  <div class="zone bank" data-drop="bank">${shuffle(d.tok.map((t,k)=>[t,k])).map(([t,k])=>chip(t,`data-k="${k}"`)).join("")}</div>
+  <div class="row"><button class="btn main" data-check="o${i}">확인</button><button class="btn" data-reset="o${i}">다시</button><button class="btn" data-say="${day*5+i}">${IC.play}정답 듣기</button></div>
+  <div class="fb"></div></div>`).join("");
+ const fill=its.map((d,i)=>{const s=d.tok.map((t,k)=>k===d.bi?'<span class="slot" data-drop="one"></span>':esc(t)).join("");
+  return`<div class="card" data-q="f${i}" data-kind="fill">
+  <div class="sit"><span class="num">빈칸 ${i+1}</span>${esc(d.ko)}</div>
+  <div class="sent jp">${s}</div>
+  <div class="zone bank" data-drop="bank">${shuffle([d.tok[d.bi],...d.dis]).map(t=>chip(t,`data-v="${esc(t)}"`)).join("")}</div>
+  <div class="row"><button class="btn main" data-check="f${i}">확인</button><button class="btn" data-reset="f${i}">다시</button></div>
+  <div class="fb"></div></div>`}).join("");
+ const match=`<div class="card" data-q="m" data-kind="match">
+  <div class="sit"><span class="num">상황 매칭</span>각 상황에 어울리는 말을 끌어다 놓으세요 (눌러서 고른 뒤 칸을 눌러도 돼요)</div>
+  <div class="match">${shuffle(its.map((d,i)=>[d,i])).map(([d,i])=>`<div class="mrow"><div class="k">${esc(d.sit)}</div><div class="zone" data-drop="one" data-ans="${i}" data-ph="여기에 놓기"></div></div>`).join("")}</div>
+  <div class="zone bank" data-drop="bank">${shuffle(its.map((d,i)=>chip(d.jp,`data-i="${i}"`))).join("")}</div>
+  <div class="row"><button class="btn main" data-check="m">확인</button><button class="btn" data-reset="m">다시</button></div>
+  <div class="fb"></div></div>`;
+ $("p-quiz").innerHTML=`<div class="qh" style="margin-top:18px"><h2>어순 배열</h2><span class="score" id="sc"></span></div>${order}<div class="qh" style="margin-top:28px"><h2>빈칸 채우기</h2></div>${fill}<div class="qh" style="margin-top:28px"><h2>상황 매칭</h2></div>${match}<div class="card" id="sum"></div>`;
+ updateScore();
+}
+const resetQ=id=>{const q=document.querySelector(`[data-q="${id}"]`);const bank=q.querySelector('[data-drop="bank"]');q.querySelectorAll('.chip').forEach(c=>{if(!c.closest('[data-drop="bank"]'))bank.appendChild(c)});clearMarks(q);q.classList.remove("locked")};
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-reset]");if(r)resetQ(r.dataset.reset);
+ const b=e.target.closest("[data-check]");if(b)check(b.dataset.check);
+});
+function fb(q,ok,html){const f=q.querySelector(".fb");f.className="fb "+(ok?"ok":"no");f.innerHTML=html}
+function check(id){
+ const q=document.querySelector(`[data-q="${id}"]`),i=+id.slice(1),d=items()[i];
+ let ok=false;
+ if(id[0]==="o"){
+  const got=[...q.querySelector('[data-drop="line"]').children];
+  if(got.length<d.tok.length){fb(q,false,`<b>조각을 모두 놓아 주세요</b>${d.tok.length-got.length}개가 남았어요.`);return}
+  got.forEach((c,k)=>c.classList.add(d.tok[k]===c.textContent?"good":"bad"));
+  ok=got.every((c,k)=>d.tok[k]===c.textContent);
+  fb(q,ok,ok?`<b>정답이에요!</b><span class="jp">${esc(d.jp)}</span>`:`<b>빨간 조각의 자리가 달라요</b>힌트: 앞부분은 <span class="jp">「${esc(d.tok[0])}」</span>로 시작해요. 다시 옮겨 보세요.<br><button class="btn" style="margin-top:8px" data-show="${id}">정답 보기</button>`);
+ }else if(id[0]==="f"){
+  const c=q.querySelector('[data-drop="one"] .chip');if(!c){fb(q,false,"<b>빈칸에 조각을 넣어 주세요</b>");return}
+  ok=c.textContent===d.tok[d.bi];c.classList.add(ok?"good":"bad");
+  fb(q,ok,ok?`<b>정답이에요!</b>${esc(d.tip)}`:`<b>다시 생각해 보세요</b>「<span class="jp">${esc(c.textContent)}</span>」를 넣으면 뜻이 어색해요. ${esc(d.tip)}<br><button class="btn" style="margin-top:8px" data-show="${id}">정답 보기</button>`);
+ }else{
+  const zs=[...q.querySelectorAll('[data-ans]')];const filled=zs.filter(z=>z.firstElementChild);
+  if(filled.length<zs.length){fb(q,false,`<b>모든 칸을 채워 주세요</b>${zs.length-filled.length}칸이 비어 있어요.`);return}
+  let n=0;zs.forEach(z=>{const c=z.firstElementChild,g=c.dataset.i===z.dataset.ans;c.classList.add(g?"good":"bad");if(g)n++});
+  ok=n===zs.length;
+  fb(q,ok,ok?"<b>모두 맞았어요!</b>상황과 표현이 연결되면 실제 장면에서 바로 떠올라요.":`<b>${zs.length}개 중 ${n}개 맞음</b>빨간 칸의 말을 다른 상황으로 옮겨 보세요.`);
+ }
+ if(ok)q.classList.add("locked");
+ const first=!(id in results);
+ if(first)results[id]=ok;else if(ok&&!results[id])results[id]="late";
+ const kindName={o:"어순 배열",f:"빈칸 채우기",m:"상황 매칭"}[id[0]];
+ let detail=first?"첫 시도":"재시도";
+ if(id[0]==="f")detail+=" · 고른 답: "+q.querySelector('[data-drop="one"] .chip').textContent;
+ if(id[0]==="o")detail+=" · 놓은 순서: "+[...q.querySelector('[data-drop="line"]').children].map(c=>c.textContent).join(" / ");
+ if(id[0]==="m"){const zs=[...q.querySelectorAll('[data-ans]')];zs.forEach(z=>{const c=z.firstElementChild;if(c.dataset.i!==z.dataset.ans)logEv({act:"상황 매칭",res:"오답",sent:items()[+z.dataset.ans].jp,detail:(first?"첫 시도":"재시도")+" · 고른 말: "+c.textContent})});
+  logEv({act:kindName,res:ok?"정답":"부분 정답",sent:"(5문장 세트)",score:zs.filter(z=>z.firstElementChild.dataset.i===z.dataset.ans).length*20,detail});}
+ else logEv({act:kindName,res:ok?"정답":"오답",sent:d.jp,detail});
+ updateScore();
+}
+document.addEventListener("click",e=>{
+ const s=e.target.closest("[data-show]");if(!s)return;const id=s.dataset.show,q=document.querySelector(`[data-q="${id}"]`),d=items()[+id.slice(1)];
+ resetQ(id);
+ if(id[0]==="o"){const line=q.querySelector('[data-drop="line"]');d.tok.forEach((t,k)=>line.appendChild(q.querySelector(`[data-k="${k}"]`)))}
+ else{const c=[...q.querySelectorAll(".chip")].find(c=>c.textContent===d.tok[d.bi]);q.querySelector('[data-drop="one"]').appendChild(c)}
+ q.querySelectorAll('[data-drop="line"] .chip,[data-drop="one"] .chip').forEach(c=>c.classList.add("good"));
+ fb(q,true,`<b>정답</b><span class="jp">${esc(d.jp)}</span> — 「다시」를 눌러 스스로 한 번 더 맞혀 보세요.`);
+});
+function updateScore(){
+ const first=Object.values(results).filter(v=>v===true).length,done=Object.keys(results).length;
+ $("sc").textContent=`첫 시도 정답 ${first} / 11`;
+ const sum=$("sum");
+ if(done<11){sum.innerHTML=`<div class="sum"><b>${done}/11</b><span>문제를 확인했어요. 모두 확인하면 결과가 저장돼요.</span></div>`;return}
+ if(!S.done[day]||!sum.dataset.logged){sum.dataset.logged=1;logEv({act:"연습문제 완료",res:`첫 시도 ${first}/11`,score:Math.round(first/11*100)})}
+ S.done[day]=true;S.quiz[day]=Math.max(S.quiz[day]||0,first);save();renderDays();
+ const msg=first>=10?"아주 좋아요. 이제 입으로 익힐 차례예요.":first>=7?"좋아요. 틀린 문장은 따라 말하기에서 한 번 더 연습하세요.":"익히기 카드로 돌아가 팁을 다시 읽고 도전해 보세요.";
+ sum.innerHTML=`<div class="sum"><b>${first}/11</b><span>첫 시도 정답. ${msg}</span><button class="btn main" id="goSpeak">따라 말하기 →</button></div>`;
+ $("goSpeak").onclick=()=>{tab="speak";show();window.scrollTo({top:0,behavior:"smooth"})};
+}
+
+// 3. 따라 말하기
+let DICT=null,active=null;
+window.claude?.use?.("dictation").then(d=>{DICT=d;if(d){d.onPartial(({text})=>{if(active)active.partial=text,showHeard(active.id,active.final+text,false)});d.onFinal(({text})=>{if(active){active.final+=text;active.partial="";showHeard(active.id,active.final,false)}});d.onState(({state})=>{if(state==="idle"&&active){const a=active;active=null;finish(a)}})}renderSpeakNote()}).catch(()=>{});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function renderSpeak(){
+ $("p-speak").innerHTML=`<div class="card"><div class="qh"><h2>듣고 따라 말하기</h2>
+  <div class="speed">속도 <button class="btn ${rate<1?"":"on"}" data-rate="1">보통</button><button class="btn ${rate<1?"on":""}" data-rate=".75">느리게</button></div></div>
+  <p class="note" id="spNote" style="margin:8px 0 0">① 듣기 → ② 말하기를 누르고 문장을 소리 내어 읽기 → ③ 다시 눌러 끝내기. 인식된 문장과 원문을 비교해 일치도를 보여 줘요.</p></div>`+
+ items().map((d,i)=>{const id=day*5+i,best=S.speak[id];return`<article class="card" data-sp="${id}">
+  <div class="sit"><span class="num">${i+1}</span>${esc(d.ko)}</div>
+  <p class="say jp diff" id="tg${id}">${esc(d.jp)}</p><div class="kana jp">${esc(d.kana)}</div>
+  <div class="row"><button class="btn" data-say="${id}">${IC.play}듣기</button><button class="btn main mic" data-mic="${id}">${IC.mic}<span>말하기</span></button>
+  <span class="note" id="bs${id}">${best!=null?"최고 "+best+"%":""}</span></div>
+  <div class="heard jp" id="hd${id}"></div><div class="meter"><i id="mt${id}"></i></div><div class="res" id="rs${id}"></div>
+  <div class="self" id="sf${id}"><button class="btn" data-self="${id}" data-v="100">또렷하게 말했어요</button><button class="btn" data-self="${id}" data-v="60">조금 막혔어요</button><button class="btn" data-say="${id}">한 번 더 듣기</button></div>
+ </article>`}).join("");
+ renderSpeakNote();
+}
+function renderSpeakNote(){const n=$("spNote");if(n&&!DICT&&!SR)n.textContent="① 듣기 → ② 말하기를 누르고 소리 내어 따라 하기 → ③ 스스로 평가. 음성 인식이 되는 환경(Chrome, Claude 데스크톱 앱)에서는 일치도를 자동으로 보여 줘요."}
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-rate]");if(r){rate=+r.dataset.rate;document.querySelectorAll("[data-rate]").forEach(b=>b.classList.toggle("on",b===r))}
+ const m=e.target.closest("[data-mic]");if(m)toggleMic(+m.dataset.mic,m);
+ const s=e.target.closest("[data-self]");if(s){const id=+s.dataset.self;record(id,+s.dataset.v);logEv({act:"따라 말하기",res:+s.dataset.v===100?"스스로: 또렷함":"스스로: 막힘",sent:D[id].jp,score:+s.dataset.v,detail:"스스로 평가"});$("rs"+id).textContent=+s.dataset.v===100?"좋아요! 다음 문장으로 가 볼까요.":"한 번 더 듣고 끊어 읽기로 따라 해 보세요.";}
+});
+function toggleMic(id,btn){
+ if(active){const same=active.id===id;stopRec();if(same)return}
+ const st={id,final:"",partial:"",btn};
+ if(DICT){
+  DICT.start().then(()=>{}).catch(err=>{active=null;setBtn(btn,false);selfMode(id,err==="not_granted"||err?.code==="not_granted"?"마이크 사용이 허용되지 않았어요. 소리 내어 따라 한 뒤 스스로 평가해 주세요.":"음성 인식을 시작하지 못했어요. 스스로 평가로 진행해 주세요.")});
+  active=st;setBtn(btn,true);showHeard(id,"듣고 있어요…",true);return;
+ }
+ if(SR){
+  try{const rec=new SR();rec.lang="ja-JP";rec.interimResults=true;rec.continuous=false;st.rec=rec;
+   rec.onresult=ev=>{let f="",p="";for(const r of ev.results)(r.isFinal?(f+=r[0].transcript):(p+=r[0].transcript));st.final=f;showHeard(id,f+p,false)};
+   rec.onerror=ev=>{st.err=ev.error};rec.onend=()=>{if(active===st){active=null;finish(st)}};
+   rec.start();active=st;setBtn(btn,true);showHeard(id,"듣고 있어요…",true);return}catch(e){}
+ }
+ selfMode(id,"이 환경에서는 음성 인식을 쓸 수 없어요. 소리 내어 따라 한 뒤 스스로 평가해 주세요.");
+}
+function stopRec(){if(!active)return;if(DICT)DICT.stop().catch(()=>{});else if(active.rec)active.rec.stop()}
+function setBtn(b,on){b.classList.toggle("rec",on);b.querySelector("span").textContent=on?"끝내기":"말하기"}
+function showHeard(id,t,dim){const h=$("hd"+id);if(h){h.textContent=t;h.style.color=dim?"var(--mute)":""}}
+function selfMode(id,msg){$("rs"+id).textContent=msg;$("sf"+id).style.display="flex"}
+// 비교
+const kata2hira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const norm=s=>kata2hira(String(s).normalize("NFKC")).replace(/[\s、。，．,.!?！？…・「」『』（）()ー~〜]/g,"").toLowerCase();
+function lcs(a,b){const m=a.length,n=b.length,t=Array.from({length:m+1},()=>new Uint16Array(n+1));for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)t[i][j]=a[i]===b[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(t[i+1][j]>=t[i][j+1])i++;else j++}return{len:t[0][0],hit}}
+function finish(st){
+ setBtn(st.btn,false);const id=st.id,d=D[id],said=(st.final+(st.partial||"")).trim();
+ if(!said){showHeard(id,"",false);selfMode(id,st.err==="not-allowed"?"마이크가 막혀 있어요. 소리 내어 따라 한 뒤 스스로 평가해 주세요.":"소리가 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.");return}
+ showHeard(id,"인식: "+said,false);
+ if(!/[\u3040-\u30ff\u4e00-\u9fff]/.test(said)){selfMode(id,"일본어로 인식되지 않았어요(받아쓰기 언어가 일본어가 아닐 수 있어요). 스스로 평가로 기록해 주세요.");return}
+ const h=norm(said),tj=norm(d.jp),tk=norm(d.kana);
+ const a=lcs(tj,h),b=lcs(tk,h);
+ const sc=x=>x.len*2/(x.len?Math.max(1,(x===a?tj:tk).length+h.length):1);
+ const sa=a.len*2/(tj.length+h.length),sb=b.len*2/(tk.length+h.length);
+ const score=Math.round(Math.max(sa,sb)*100);
+ // 원문(한자 표기) 기준으로 맞은 글자 표시
+ const tg=$("tg"+id);let k=0;const raw=d.jp;let html="";
+ for(const ch of raw){const n=norm(ch);if(!n){html+=esc(ch);continue}html+=`<span class="${a.hit[k]?"m":"x"}">${esc(ch)}</span>`;k+=n.length}
+ tg.innerHTML=html;
+ $("mt"+id).style.width=score+"%";
+ $("rs"+id).textContent=score>=85?`${score}% — 아주 자연스러워요!`:score>=60?`${score}% — 거의 다 왔어요. 밑줄 친 부분을 한 번 더 듣고 따라 해 보세요.`:`${score}% — 천천히 듣기로 끊어서 따라 한 뒤 다시 도전해요.`;
+ $("sf"+id).style.display=score<85?"flex":"none";
+ record(id,score);
+ logEv({act:"따라 말하기",res:score>=85?"잘함":score>=60?"보통":"연습 필요",sent:d.jp,score,detail:"인식: "+said});
+}
+function record(id,v){S.speak[id]=Math.max(S.speak[id]||0,v);save();const b=$("bs"+id);if(b)b.textContent="최고 "+S.speak[id]+"%"}
+
+{const si=$("sheetIn"),ni=$("nameIn");si.value=S.sheet||"";ni.value=S.name||"";
+ if(SHEET_URL){si.value=SHEET_URL;si.disabled=true}
+ $("sheetSave").onclick=()=>{const v=si.value.trim();if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)){$("qst").textContent="주소 형식이 맞지 않아요. 배포 후 받은 '웹 앱 URL'(…/exec로 끝남)을 붙여 넣어 주세요.";return}
+  S.sheet=v;S.name=ni.value.trim();save();flush()};
+ $("sheetTest").onclick=()=>{S.name=ni.value.trim();save();logEv({act:"연결 확인",res:"시험 기록",sent:"-",detail:"앱에서 보낸 시험 기록"});};
+ showQ();flush()}
+function renderAll(){if(active)stopRec();selected=null;renderDays();renderLearn();renderQuiz();renderSpeak();show()}
+renderAll();
+}
+</script>
+</body>
+</html>
