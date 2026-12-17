@@ -20,6 +20,25 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
+<style>
+#gate{position:fixed;inset:0;z-index:100;background:rgba(20,12,10,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#gate[hidden]{display:none}
+#gate form{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#gate h2{margin:0 0 6px;font-size:24px;line-height:1.2}
+#gate p{margin:0 0 14px;font-size:15px;color:var(--mute)}
+#gate label{display:block;font-size:14px;margin:10px 0 4px}
+#gate input{width:100%;font:16px/1.4 inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+#gate .err{color:var(--no);font-size:14px;min-height:20px;margin:8px 0 0}
+#gate button{width:100%;margin-top:12px;border:0;background:var(--red);color:#fff;font:700 17px/1 inherit;border-radius:12px;min-height:48px}
+</style>
+<div id="gate" hidden><form id="gateForm" novalidate>
+ <h2>반가워요! 먼저 알려 주세요</h2>
+ <p>선생님이 학습 기록을 확인할 수 있도록 번호와 이름을 적어 주세요. 한 번만 적으면 돼요.</p>
+ <label for="gNum">번호</label><input id="gNum" inputmode="numeric" autocomplete="off" placeholder="예: 12" maxlength="3">
+ <label for="gName">이름</label><input id="gName" autocomplete="off" placeholder="예: 김하늘" maxlength="20">
+ <p class="err" id="gErr"></p>
+ <button type="submit">시작하기</button>
+</form></div>
 
 <style>
 header{background:var(--red);color:#fff;padding:22px 0 0}
@@ -28,6 +47,7 @@ h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
 h1 small{display:block;font-size:15px;font-weight:500;opacity:.9;margin-top:8px;line-height:1.4}
 .stat{text-align:right;font-size:14px;line-height:1.35}
 .stat b{display:block;font-size:30px}
+.who{display:block;margin-top:6px;font-size:13px}.who b{display:inline;font-size:14px}.who button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;min-height:28px}
 .days{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;scrollbar-width:none}
 .days button{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;font-size:14px;text-align:left;line-height:1.25}
 .days button span{display:block;font-size:12px;opacity:.85}
@@ -40,7 +60,7 @@ h1 small{display:block;font-size:15px;font-weight:500;opacity:.9;margin-top:8px;
  <div class="wrap">
   <div class="top">
    <h1>오늘의 일본어 회화<small>하루 5문장 · 익히고, 문제로 굳히고, 입으로 따라 하기</small></h1>
-   <div class="stat"><b id="streak">0</b>개 문장 익힘 / 40</div>
+   <div class="stat"><b id="streak">0</b>개 문장 익힘 / 40<span class="who">학습자 <b id="who"></b> <button id="whoEdit">바꾸기</button></span></div>
   </div>
   <nav class="days" id="days" aria-label="학습일 선택"></nav>
  </div>
@@ -143,7 +163,7 @@ h1 small{display:block;font-size:15px;font-weight:500;opacity:.9;margin-top:8px;
   <input id="nameIn" autocomplete="off" placeholder="예: 무나-노트북">
   <div class="row"><button class="btn main" id="sheetSave">저장하고 연결</button><button class="btn" id="sheetTest">시험 기록 보내기</button></div>
  </section>
- <p class="note" style="margin:24px 0 40px">진행 상황은 이 브라우저에만 저장됩니다. 음성 인식은 Chrome·Edge 브라우저에서 가장 잘 동작하며(처음 한 번 마이크 허용 필요), 안 될 때는 스스로 평가 버튼으로 진행할 수 있어요.</p>
+ <p class="note" style="margin:24px 0 40px">진행 상황은 이 브라우저에 저장되고, 학습 기록은 선생님에게 전달돼요. 음성 인식은 Chrome·Edge 브라우저에서 가장 잘 동작하며(처음 한 번 마이크 허용 필요), 안 될 때는 스스로 평가 버튼으로 진행할 수 있어요.</p>
 </main>
 
 <script>
@@ -464,6 +484,17 @@ function finish(st){
 }
 function record(id,v){S.speak[id]=Math.max(S.speak[id]||0,v);save();const b=$("bs"+id);if(b)b.textContent="최고 "+S.speak[id]+"%"}
 
+{const g=$("gate"),gn=$("gNum"),gm=$("gName");
+ const openGate=()=>{const m=(S.name||"").match(/^(\d+)\s+(.+)$/);gn.value=m?String(+m[1]):"";gm.value=m?m[2]:"";$("gErr").textContent="";g.hidden=false;setTimeout(()=>gn.focus(),50)};
+ const showWho=()=>{$("who").textContent=S.name||"-"};
+ $("gateForm").addEventListener("submit",e=>{e.preventDefault();const n=gn.value.trim().replace(/\D/g,""),m=gm.value.trim().replace(/\s+/g," ");
+  if(!n||!m){$("gErr").textContent="번호와 이름을 모두 적어 주세요.";return}
+  const old=S.name;S.name=String(+n).padStart(2,"0")+" "+m;save();g.hidden=true;showWho();
+  if($("nameIn"))$("nameIn").value=S.name;
+  if(old!==S.name)logEv({act:old?"이름 변경":"첫 접속",res:old?"이전: "+old:"시작",sent:"-"});});
+ $("whoEdit").onclick=openGate;showWho();
+ if(!/^\d+\s+\S/.test(S.name||""))openGate();
+ if(SHEET_URL)$("sheetSet").hidden=true;}
 {const si=$("sheetIn"),ni=$("nameIn");si.value=S.sheet||"";ni.value=S.name||"";
  if(SHEET_URL){si.value=SHEET_URL;si.disabled=true}
  $("sheetSave").onclick=()=>{const v=si.value.trim();if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)){$("qst").textContent="주소 형식이 맞지 않아요. 배포 후 받은 '웹 앱 URL'(…/exec로 끝남)을 붙여 넣어 주세요.";return}
